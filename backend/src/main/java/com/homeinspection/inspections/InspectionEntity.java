@@ -226,6 +226,13 @@ public class InspectionEntity {
         this.updatedAt = now;
     }
 
+    public void markChecklistActivity(Instant now) {
+        if (this.status == InspectionStatus.DRAFT) {
+            this.status = InspectionStatus.IN_PROGRESS;
+        }
+        this.updatedAt = now;
+    }
+
     public void applyPatch(
             InspectionStatus status,
             String propertyAddress,
