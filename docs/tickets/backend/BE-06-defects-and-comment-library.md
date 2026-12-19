@@ -3,7 +3,7 @@
 - **Track:** Backend (Java 21 + Spring Boot 3)
 - **Feature Spec:** [feature-6-defects-and-library.md](../../features/feature-6-defects-and-library.md) | [API-DESIGN.md](../../API-DESIGN.md)
 - **Dependencies:** `BE-05`
-- **Status:** `TODO`
+- **Status:** `DONE`
 
 ## Goal
 Implement defect CRUD (`def_...`) against checklist items with automatic `DEFICIENT` status synchronization, plus a pre-seeded cursor-paginated Reusable Comment Library (`snp_...`) with Admin-only write access and strict Stripe API parity.
