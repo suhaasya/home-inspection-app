@@ -9,6 +9,8 @@ import com.homeinspection.common.web.StripeListResponse;
 import com.homeinspection.inspections.InspectionAccessService;
 import com.homeinspection.inspections.InspectionDtos;
 import com.homeinspection.inspections.InspectionEntity;
+import com.homeinspection.defects.DefectCountService;
+import com.homeinspection.defects.DefectService;
 import com.homeinspection.inspections.InspectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,8 @@ public class ChecklistService {
     private final InspectionSectionRepository sectionRepository;
     private final InspectionItemRepository itemRepository;
     private final ChecklistProgressService progressService;
+    private final DefectCountService defectCountService;
+    private final DefectService defectService;
     private final PrefixedIdGenerator idGenerator;
 
     public ChecklistService(
@@ -36,6 +40,8 @@ public class ChecklistService {
             InspectionSectionRepository sectionRepository,
             InspectionItemRepository itemRepository,
             ChecklistProgressService progressService,
+            DefectCountService defectCountService,
+            DefectService defectService,
             PrefixedIdGenerator idGenerator
     ) {
         this.accessService = accessService;
@@ -43,6 +49,8 @@ public class ChecklistService {
         this.sectionRepository = sectionRepository;
         this.itemRepository = itemRepository;
         this.progressService = progressService;
+        this.defectCountService = defectCountService;
+        this.defectService = defectService;
         this.idGenerator = idGenerator;
     }
 
@@ -126,7 +134,7 @@ public class ChecklistService {
         inspectionRepository.save(inspection);
 
         InspectionDtos.ProgressSummary sectionProgress = progressService.progressForSection(item.getSection().getId());
-        return toItemPatchResponse(item, sectionProgress);
+        return buildItemPatchResponse(item, sectionProgress);
     }
 
     @Transactional
@@ -152,7 +160,7 @@ public class ChecklistService {
         itemRepository.save(item);
         inspection.markChecklistActivity(now);
         inspectionRepository.save(inspection);
-        return toItemResponse(item, false, false, false);
+        return toItemResponse(item, inspectionId, false, false, false);
     }
 
     @Transactional
@@ -188,9 +196,10 @@ public class ChecklistService {
     }
 
     private ChecklistDtos.SectionListResponse toListSection(InspectionSectionEntity section, boolean expandItems) {
+        String inspectionId = section.getInspection().getId();
         List<ChecklistDtos.ItemResponse> items = expandItems
                 ? itemRepository.findAllBySectionIdOrderBySortOrder(section.getId()).stream()
-                .map(item -> toItemResponse(item, false, false, false))
+                .map(item -> toItemResponse(item, inspectionId, false, false, false))
                 .toList()
                 : null;
 
@@ -202,7 +211,7 @@ public class ChecklistService {
                 section.getTitle(),
                 section.getSortOrder(),
                 progressService.progressForSection(section.getId()),
-                InspectionDtos.DefectCounts.empty(),
+                defectCountService.countsForSection(section.getId()),
                 hasNotes(section.getNotes()),
                 items,
                 section.getUpdatedAt()
@@ -215,16 +224,17 @@ public class ChecklistService {
             boolean expandDefects,
             boolean expandPhotos
     ) {
+        String inspectionId = section.getInspection().getId();
         List<ChecklistDtos.ItemResponse> items = expandItems
                 ? itemRepository.findAllBySectionIdOrderBySortOrder(section.getId()).stream()
-                .map(item -> toItemResponse(item, expandDefects, expandPhotos, true))
+                .map(item -> toItemResponse(item, inspectionId, expandDefects, expandPhotos, true))
                 .toList()
                 : null;
 
         return new ChecklistDtos.SectionDetailResponse(
                 section.getId(),
                 "inspection_section",
-                section.getInspection().getId(),
+                inspectionId,
                 section.getSectionKey(),
                 section.getTitle(),
                 section.getSortOrder(),
@@ -232,7 +242,7 @@ public class ChecklistService {
                 section.getDescriptors(),
                 section.getNotes(),
                 progressService.progressForSection(section.getId()),
-                InspectionDtos.DefectCounts.empty(),
+                defectCountService.countsForSection(section.getId()),
                 hasNotes(section.getNotes()),
                 items,
                 section.getUpdatedAt()
@@ -241,11 +251,15 @@ public class ChecklistService {
 
     private ChecklistDtos.ItemResponse toItemResponse(
             InspectionItemEntity item,
+            String inspectionId,
             boolean expandDefects,
             boolean expandPhotos,
             boolean includeNestedExpands
     ) {
-        List<Object> defects = includeNestedExpands && expandDefects ? List.of() : null;
+        List<Object> defects = null;
+        if (includeNestedExpands && expandDefects) {
+            defects = new java.util.ArrayList<>(defectService.listDefectResponsesForItem(item.getId(), inspectionId));
+        }
         List<Object> photos = includeNestedExpands && expandPhotos ? List.of() : null;
 
         return new ChecklistDtos.ItemResponse(
@@ -257,14 +271,14 @@ public class ChecklistService {
                 item.getStatus(),
                 item.getNotInspectedReason(),
                 item.isCustom(),
-                0,
+                defectCountService.countForItem(item.getId()),
                 defects,
                 photos,
                 item.getUpdatedAt()
         );
     }
 
-    private static ChecklistDtos.ItemPatchResponse toItemPatchResponse(
+    private ChecklistDtos.ItemPatchResponse buildItemPatchResponse(
             InspectionItemEntity item,
             InspectionDtos.ProgressSummary sectionProgress
     ) {
@@ -277,7 +291,7 @@ public class ChecklistService {
                 item.getStatus(),
                 item.getNotInspectedReason(),
                 item.isCustom(),
-                0,
+                defectCountService.countForItem(item.getId()),
                 item.getUpdatedAt(),
                 sectionProgress
         );

@@ -8,6 +8,7 @@ import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.StripeListResponse;
 import com.homeinspection.checklist.ChecklistProgressService;
+import com.homeinspection.defects.DefectCountService;
 import com.homeinspection.checklist.ChecklistService;
 import com.homeinspection.checklist.ChecklistSnapshotService;
 import com.homeinspection.media.MediaStorageService;
@@ -45,6 +46,7 @@ public class InspectionService {
     private final ChecklistSnapshotService checklistSnapshotService;
     private final ChecklistProgressService checklistProgressService;
     private final ChecklistService checklistService;
+    private final DefectCountService defectCountService;
 
     public InspectionService(
             InspectionRepository inspectionRepository,
@@ -54,7 +56,8 @@ public class InspectionService {
             MediaStorageService mediaStorageService,
             ChecklistSnapshotService checklistSnapshotService,
             ChecklistProgressService checklistProgressService,
-            ChecklistService checklistService
+            ChecklistService checklistService,
+            DefectCountService defectCountService
     ) {
         this.inspectionRepository = inspectionRepository;
         this.accessService = accessService;
@@ -64,6 +67,7 @@ public class InspectionService {
         this.checklistSnapshotService = checklistSnapshotService;
         this.checklistProgressService = checklistProgressService;
         this.checklistService = checklistService;
+        this.defectCountService = defectCountService;
     }
 
     @Transactional(readOnly = true)
@@ -254,7 +258,7 @@ public class InspectionService {
                 detailView ? mediaStorageService.generatePresignedGetUrl(entity.getPdfStorageKey()) : null,
                 detailView ? entity.getPdfGeneratedAt() : null,
                 progress,
-                InspectionDtos.DefectCounts.empty(),
+                defectCountService.countsForInspection(inspectionId),
                 sectionsValue,
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
