@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: home-inspection-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/home_inspection}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  storage:
+    internal-endpoint: ${STORAGE_INTERNAL_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${STORAGE_PUBLIC_ENDPOINT:http://localhost:9000}
+    bucket: ${STORAGE_BUCKET:home-inspection-media}
+    access-key: ${STORAGE_ACCESS_KEY:minioadmin}
+    secret-key: ${STORAGE_SECRET_KEY:minioadmin}
+    region: ${STORAGE_REGION:us-east-1}
+    presigned-ttl-minutes: ${STORAGE_PRESIGNED_TTL_MINUTES:15}
+    path-style-access: ${STORAGE_PATH_STYLE_ACCESS:true}
+    auto-create-bucket: ${STORAGE_AUTO_CREATE_BUCKET:false}
+  idempotency:
+    ttl-hours: 24
+  auth:
+    jwt-secret: ${APP_JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes-long-1234567890}
+    access-token-ttl-seconds: ${APP_ACCESS_TOKEN_TTL_SECONDS:900}
+    refresh-token-ttl-days: ${APP_REFRESH_TOKEN_TTL_DAYS:30}
+    seed-admin:
+      email: ${APP_SEED_ADMIN_EMAIL:admin@homeinspection.local}
+      password: ${APP_SEED_ADMIN_PASSWORD:Admin123!}
+      name: ${APP_SEED_ADMIN_NAME:System Admin}

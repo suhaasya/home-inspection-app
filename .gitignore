@@ -1,0 +1,13 @@
+.env
+.DS_Store
+
+backend/target/
+backend/.idea/
+backend/*.iml
+
+mobile/node_modules/
+mobile/.expo/
+mobile/ios/Pods/
+mobile/ios/build/
+mobile/android/build/
+mobile/android/.gradle/

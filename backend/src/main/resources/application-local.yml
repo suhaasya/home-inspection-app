@@ -1,0 +1,8 @@
+app:
+  storage:
+    auto-create-bucket: true
+
+logging:
+  level:
+    com.homeinspection: DEBUG
+    org.hibernate.SQL: WARN
