@@ -2,7 +2,7 @@ package com.homeinspection.common.error;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public enum StripeErrorType {
+public enum ApiErrorType {
     INVALID_REQUEST_ERROR("invalid_request_error"),
     AUTHENTICATION_ERROR("authentication_error"),
     PERMISSION_ERROR("permission_error"),
@@ -12,7 +12,7 @@ public enum StripeErrorType {
 
     private final String value;
 
-    StripeErrorType(String value) {
+    ApiErrorType(String value) {
         this.value = value;
     }
 

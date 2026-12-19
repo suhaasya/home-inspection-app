@@ -2,7 +2,7 @@ package com.homeinspection.users;
 
 import com.homeinspection.auth.AuthenticatedUser;
 import com.homeinspection.common.web.CursorPageRequest;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,7 +29,7 @@ public class UserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public StripeListResponse<UserResponse> listUsers(
+    public CursorListResponse<UserResponse> listUsers(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UserRole role,
             @RequestParam(name = "is_active", required = false) Boolean isActive,

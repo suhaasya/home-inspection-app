@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = {HealthController.class, HealthAndStripeErrorWebTest.TestEchoController.class})
+@WebMvcTest(controllers = {HealthController.class, HealthAndApiErrorWebTest.TestEchoController.class})
 @Import({
         JacksonConfig.class,
         PrefixedIdGenerator.class,
@@ -46,9 +46,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         IdempotencyFilter.class,
         SecurityConfig.class,
         GlobalExceptionHandler.class,
-        HealthAndStripeErrorWebTest.TestEchoController.class
+        HealthAndApiErrorWebTest.TestEchoController.class
 })
-class HealthAndStripeErrorWebTest {
+class HealthAndApiErrorWebTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -74,7 +74,7 @@ class HealthAndStripeErrorWebTest {
     }
 
     @Test
-    void healthEndpointReturnsStripePayloadWithRequestIdAndEpochTimestamp() throws Exception {
+    void healthEndpointReturnsPayloadWithRequestIdAndEpochTimestamp() throws Exception {
         mockMvc.perform(get("/v1/health"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Request-Id", startsWith("req_")))
@@ -85,7 +85,7 @@ class HealthAndStripeErrorWebTest {
     }
 
     @Test
-    void unauthenticatedProtectedEndpointReturnsStripeAuthError() throws Exception {
+    void unauthenticatedProtectedEndpointReturnsAuthenticationError() throws Exception {
         mockMvc.perform(get("/v1/unknown"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("X-Request-Id", startsWith("req_")))
@@ -128,7 +128,7 @@ class HealthAndStripeErrorWebTest {
 
     @Test
     @WithMockUser(username = "usr_01TEST")
-    void idempotencyMismatchReturns400StripeError() throws Exception {
+    void idempotencyMismatchReturns400IdempotencyError() throws Exception {
         when(idempotencyService.acquire(anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(new IdempotencyService.Mismatch());
 

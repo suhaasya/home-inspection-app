@@ -1,7 +1,7 @@
 package com.homeinspection.common.error;
 
-public record StripeErrorBody(
-        StripeErrorType type,
+public record ApiErrorBody(
+        ApiErrorType type,
         String code,
         String message,
         String param,

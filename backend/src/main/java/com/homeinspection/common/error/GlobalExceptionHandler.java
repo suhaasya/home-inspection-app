@@ -26,8 +26,8 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<StripeErrorResponse> handleApiException(ApiException ex, HttpServletRequest request) {
-        return ResponseEntity.status(ex.getStatus()).body(StripeErrorResponse.of(
+    public ResponseEntity<ApiErrorResponse> handleApiException(ApiException ex, HttpServletRequest request) {
+        return ResponseEntity.status(ex.getStatus()).body(ApiErrorResponse.of(
                 ex.getType(),
                 ex.getCode(),
                 ex.getMessage(),
@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<StripeErrorResponse> handleValidation(
+    public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException ex,
             HttpServletRequest request
     ) {
@@ -49,8 +49,8 @@ public class GlobalExceptionHandler {
         String code = fieldError != null && isMissingConstraint(fieldError.getCode())
                 ? "parameter_missing"
                 : "parameter_invalid";
-        return ResponseEntity.badRequest().body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 code,
                 message,
                 param,
@@ -59,15 +59,15 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<StripeErrorResponse> handleConstraintViolation(
+    public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
             ConstraintViolationException ex,
             HttpServletRequest request
     ) {
         ConstraintViolation<?> violation = ex.getConstraintViolations().stream().findFirst().orElse(null);
         String param = violation != null ? extractLeafParam(violation.getPropertyPath().toString()) : null;
         String message = violation != null ? violation.getMessage() : "Request validation failed.";
-        return ResponseEntity.badRequest().body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "parameter_invalid",
                 message,
                 param,
@@ -76,13 +76,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<StripeErrorResponse> handleMissingParam(
+    public ResponseEntity<ApiErrorResponse> handleMissingParam(
             MissingServletRequestParameterException ex,
             HttpServletRequest request
     ) {
         String param = toSnakeCase(ex.getParameterName());
-        return ResponseEntity.badRequest().body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "parameter_missing",
                 "Missing required param: " + param + ".",
                 param,
@@ -91,12 +91,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<StripeErrorResponse> handleUnreadableBody(
+    public ResponseEntity<ApiErrorResponse> handleUnreadableBody(
             HttpMessageNotReadableException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.badRequest().body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "parameter_invalid",
                 "Malformed JSON request body.",
                 null,
@@ -105,12 +105,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<StripeErrorResponse> handleMaxUploadSize(
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
             MaxUploadSizeExceededException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.badRequest().body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.badRequest().body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "file_too_large",
                 "Uploaded file exceeds the maximum allowed size.",
                 "file",
@@ -119,12 +119,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<StripeErrorResponse> handleNotFound(
+    public ResponseEntity<ApiErrorResponse> handleNotFound(
             NoResourceFoundException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "resource_missing",
                 "Unrecognized request URL (" + request.getMethod() + ": " + request.getRequestURI() + ").",
                 null,
@@ -133,12 +133,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<StripeErrorResponse> handleMethodNotAllowed(
+    public ResponseEntity<ApiErrorResponse> handleMethodNotAllowed(
             HttpRequestMethodNotSupportedException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(StripeErrorResponse.of(
-                StripeErrorType.INVALID_REQUEST_ERROR,
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(ApiErrorResponse.of(
+                ApiErrorType.INVALID_REQUEST_ERROR,
                 "method_not_allowed",
                 "HTTP method " + ex.getMethod() + " is not supported for this endpoint.",
                 null,
@@ -147,12 +147,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<StripeErrorResponse> handleAuthentication(
+    public ResponseEntity<ApiErrorResponse> handleAuthentication(
             AuthenticationException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(StripeErrorResponse.of(
-                StripeErrorType.AUTHENTICATION_ERROR,
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiErrorResponse.of(
+                ApiErrorType.AUTHENTICATION_ERROR,
                 "authentication_required",
                 "Authentication is required to access this resource.",
                 null,
@@ -161,12 +161,12 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<StripeErrorResponse> handleAccessDenied(
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
             AccessDeniedException ex,
             HttpServletRequest request
     ) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(StripeErrorResponse.of(
-                StripeErrorType.PERMISSION_ERROR,
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiErrorResponse.of(
+                ApiErrorType.PERMISSION_ERROR,
                 "forbidden",
                 "You do not have permission to perform this action.",
                 null,
@@ -175,11 +175,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<StripeErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ApiErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request) {
         String requestId = RequestIdFilter.currentRequestId(request);
         log.error("Unhandled exception for request_id={}", requestId, ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(StripeErrorResponse.of(
-                StripeErrorType.API_ERROR,
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiErrorResponse.of(
+                ApiErrorType.API_ERROR,
                 "internal_error",
                 "An unexpected error occurred.",
                 null,

@@ -2,8 +2,8 @@ package com.homeinspection.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.homeinspection.auth.JwtAuthenticationFilter;
-import com.homeinspection.common.error.StripeErrorResponse;
-import com.homeinspection.common.error.StripeErrorType;
+import com.homeinspection.common.error.ApiErrorResponse;
+import com.homeinspection.common.error.ApiErrorType;
 import com.homeinspection.common.idempotency.IdempotencyFilter;
 import com.homeinspection.common.web.RequestIdFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -80,8 +80,8 @@ public class SecurityConfig {
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(HttpStatus.UNAUTHORIZED.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            StripeErrorResponse body = StripeErrorResponse.of(
-                                    StripeErrorType.AUTHENTICATION_ERROR,
+                            ApiErrorResponse body = ApiErrorResponse.of(
+                                    ApiErrorType.AUTHENTICATION_ERROR,
                                     "authentication_required",
                                     "Authentication is required to access this resource.",
                                     null,
@@ -92,8 +92,8 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             response.setStatus(HttpStatus.FORBIDDEN.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            StripeErrorResponse body = StripeErrorResponse.of(
-                                    StripeErrorType.PERMISSION_ERROR,
+                            ApiErrorResponse body = ApiErrorResponse.of(
+                                    ApiErrorType.PERMISSION_ERROR,
                                     "forbidden",
                                     "You do not have permission to perform this action.",
                                     null,

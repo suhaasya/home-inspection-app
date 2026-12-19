@@ -1,8 +1,8 @@
 package com.homeinspection.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.homeinspection.common.error.StripeErrorResponse;
-import com.homeinspection.common.error.StripeErrorType;
+import com.homeinspection.common.error.ApiErrorResponse;
+import com.homeinspection.common.error.ApiErrorType;
 import com.homeinspection.common.web.RequestIdFilter;
 import com.homeinspection.users.UserEntity;
 import com.homeinspection.users.UserRepository;
@@ -64,7 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.UNAUTHORIZED,
-                    StripeErrorType.AUTHENTICATION_ERROR,
+                    ApiErrorType.AUTHENTICATION_ERROR,
                     "token_expired",
                     "Access token has expired."
             );
@@ -74,7 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.UNAUTHORIZED,
-                    StripeErrorType.AUTHENTICATION_ERROR,
+                    ApiErrorType.AUTHENTICATION_ERROR,
                     "invalid_token",
                     "Invalid access token."
             );
@@ -87,7 +87,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.UNAUTHORIZED,
-                    StripeErrorType.AUTHENTICATION_ERROR,
+                    ApiErrorType.AUTHENTICATION_ERROR,
                     "account_deactivated",
                     "Account is deactivated."
             );
@@ -100,7 +100,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.FORBIDDEN,
-                    StripeErrorType.PERMISSION_ERROR,
+                    ApiErrorType.PERMISSION_ERROR,
                     "password_change_required",
                     "You must change your temporary password before accessing this resource."
             );
@@ -134,13 +134,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             HttpStatus status,
-            StripeErrorType type,
+            ApiErrorType type,
             String code,
             String message
     ) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        StripeErrorResponse body = StripeErrorResponse.of(
+        ApiErrorResponse body = ApiErrorResponse.of(
                 type,
                 code,
                 message,
