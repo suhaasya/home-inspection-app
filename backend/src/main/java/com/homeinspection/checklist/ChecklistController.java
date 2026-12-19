@@ -3,7 +3,7 @@ package com.homeinspection.checklist;
 import com.homeinspection.auth.AuthenticatedUser;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.ExpandParser;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,7 +31,7 @@ public class ChecklistController {
     }
 
     @GetMapping("/sections")
-    public StripeListResponse<ChecklistDtos.SectionListResponse> listSections(
+    public CursorListResponse<ChecklistDtos.SectionListResponse> listSections(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable String inspectionId,
             HttpServletRequest request

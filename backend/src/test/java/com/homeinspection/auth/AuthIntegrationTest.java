@@ -209,7 +209,7 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void invalidCredentialsReturn401StripeError() throws Exception {
+    void invalidCredentialsReturn401AuthenticationError() throws Exception {
         mockMvc.perform(post("/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

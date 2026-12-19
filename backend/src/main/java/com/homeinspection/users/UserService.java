@@ -6,7 +6,7 @@ import com.homeinspection.common.error.ApiException;
 import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.CursorPageRequest;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -48,7 +48,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public StripeListResponse<UserResponse> listUsers(
+    public CursorListResponse<UserResponse> listUsers(
             String search,
             UserRole role,
             Boolean isActive,
@@ -70,7 +70,7 @@ public class UserService {
         }
 
         List<UserResponse> data = pageItems.stream().map(UserResponse::from).toList();
-        return StripeListResponse.of("/v1/users", hasMore, data);
+        return CursorListResponse.of("/v1/users", hasMore, data);
     }
 
     @Transactional

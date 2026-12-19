@@ -195,7 +195,7 @@ class DefectAndSnippetIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void defectDeleteReturnsStripeDeletedObject() throws Exception {
+    void defectDeleteReturnsDeletedObject() throws Exception {
         MvcResult create = mockMvc.perform(post("/v1/inspections/" + inspectionId + "/items/" + itemId + "/defects")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + inspectorToken)
                         .contentType(MediaType.APPLICATION_JSON)

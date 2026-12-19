@@ -4,7 +4,7 @@ import com.homeinspection.auth.AuthenticatedUser;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.ExpandParser;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import com.homeinspection.defects.DefectSeverity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -35,7 +35,7 @@ public class CommentSnippetController {
     }
 
     @GetMapping
-    public StripeListResponse<CommentSnippetDtos.CommentSnippetResponse> listSnippets(
+    public CursorListResponse<CommentSnippetDtos.CommentSnippetResponse> listSnippets(
             HttpServletRequest request,
             @RequestParam(name = "section_key", required = false) String sectionKey,
             @RequestParam(required = false) DefectSeverity severity,

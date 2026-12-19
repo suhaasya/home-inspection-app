@@ -9,10 +9,11 @@ import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import com.homeinspection.inspections.InspectionAccessService;
 import com.homeinspection.inspections.InspectionEntity;
 import com.homeinspection.inspections.InspectionRepository;
+import com.homeinspection.photos.PhotoService;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.PageRequest;
@@ -39,6 +40,7 @@ public class DefectService {
     private final DefectRepository defectRepository;
     private final PrefixedIdGenerator idGenerator;
     private final DefectPhotoCleanup defectPhotoCleanup;
+    private final PhotoService photoService;
 
     public DefectService(
             InspectionAccessService accessService,
@@ -46,7 +48,8 @@ public class DefectService {
             InspectionItemRepository itemRepository,
             DefectRepository defectRepository,
             PrefixedIdGenerator idGenerator,
-            DefectPhotoCleanup defectPhotoCleanup
+            DefectPhotoCleanup defectPhotoCleanup,
+            PhotoService photoService
     ) {
         this.accessService = accessService;
         this.inspectionRepository = inspectionRepository;
@@ -54,10 +57,11 @@ public class DefectService {
         this.defectRepository = defectRepository;
         this.idGenerator = idGenerator;
         this.defectPhotoCleanup = defectPhotoCleanup;
+        this.photoService = photoService;
     }
 
     @Transactional(readOnly = true)
-    public StripeListResponse<DefectDtos.DefectResponse> listDefects(
+    public CursorListResponse<DefectDtos.DefectResponse> listDefects(
             String inspectionId,
             AuthenticatedUser currentUser,
             String sectionId,
@@ -86,7 +90,7 @@ public class DefectService {
         List<DefectDtos.DefectResponse> data = pageItems.stream()
                 .map(defect -> toResponse(defect, inspectionId, expandPhotos))
                 .toList();
-        return StripeListResponse.of("/v1/inspections/" + inspectionId + "/defects", hasMore, data);
+        return CursorListResponse.of("/v1/inspections/" + inspectionId + "/defects", hasMore, data);
     }
 
     @Transactional(readOnly = true)
@@ -137,7 +141,7 @@ public class DefectService {
             AuthenticatedUser currentUser,
             DefectDtos.PatchDefectRequest request
     ) {
-        accessService.requireAccess(inspectionId, currentUser);
+        InspectionEntity inspection = accessService.requireAccess(inspectionId, currentUser);
         DefectEntity defect = findDefectOrThrow(inspectionId, defectId);
 
         if (request.title() != null && request.title().isBlank()) {
@@ -154,6 +158,8 @@ public class DefectService {
                 now
         );
         defectRepository.save(defect);
+        inspection.touchUpdatedAt(now);
+        inspectionRepository.save(inspection);
         return toResponse(defect, inspectionId, false);
     }
 
@@ -163,11 +169,14 @@ public class DefectService {
             String defectId,
             AuthenticatedUser currentUser
     ) {
-        accessService.requireAccess(inspectionId, currentUser);
+        InspectionEntity inspection = accessService.requireAccess(inspectionId, currentUser);
         DefectEntity defect = findDefectOrThrow(inspectionId, defectId);
         String id = defect.getId();
         defectPhotoCleanup.deletePhotosForDefect(id);
         defectRepository.delete(defect);
+        Instant now = Instant.now();
+        inspection.touchUpdatedAt(now);
+        inspectionRepository.save(inspection);
         return DeletedResponse.of(id, "defect");
     }
 
@@ -177,7 +186,10 @@ public class DefectService {
     }
 
     private DefectDtos.DefectResponse toResponse(DefectEntity defect, String inspectionId, boolean expandPhotos) {
-        List<Object> photos = expandPhotos ? List.of() : null;
+        List<Object> photos = null;
+        if (expandPhotos) {
+            photos = new ArrayList<>(photoService.listPhotoResponsesForDefect(defect.getId()));
+        }
         return new DefectDtos.DefectResponse(
                 defect.getId(),
                 "defect",

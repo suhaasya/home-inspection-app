@@ -19,7 +19,7 @@ Scaffold the Spring Boot 3 Maven backend with package-by-feature structure, loca
   - `PrefixedIdGenerator`: generates time-sortable prefixed ULIDs (`usr_`, `rtk_`, `cmp_`, `ins_`, `sec_`, `itm_`, `def_`, `snp_`, `pho_`, `pdf_`, `req_`).
   - `RequestIdFilter`: generates `req_...`, stores in MDC/request attribute, attaches `X-Request-Id` header on every response.
   - Global `@RestControllerAdvice` returning Stripe `{ "error": { "type", "code", "message", "param", "request_id" } }` across `400/401/403/404/409/500`.
-  - `StripeListResponse<T>` (`object: "list"`, `url`, `has_more`, `data`) + cursor pagination helper (`limit` default 20/max 100, `starting_after`, `ending_before`) + `DeletedResponse` (`id`, `object`, `deleted: true`).
+  - `CursorListResponse<T>` (`object: "list"`, `url`, `has_more`, `data`) + cursor pagination helper (`limit` default 20/max 100, `starting_after`, `ending_before`) + `DeletedResponse` (`id`, `object`, `deleted: true`).
   - `ExpandParser`: parses repeated `?expand[]=` params and validates allowed expand paths per endpoint (throwing `400 invalid_request_error`, `code: "expand_invalid"` on unknown paths).
   - **Idempotency Middleware (`V0__create_idempotency_keys.sql` + `IdempotencyFilter`):** intercepts `POST` requests with `Idempotency-Key`, hashes request body, locks in-flight (`409 lock_timeout`), stores response for 24h, replays identical requests with `Idempotent-Replayed: true`, and rejects mismatched payloads (`400 idempotency_key_reused`).
 - [ ] **S3/MinIO Media Service Foundation (`media/`):**

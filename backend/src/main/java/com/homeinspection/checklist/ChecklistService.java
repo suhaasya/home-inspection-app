@@ -5,12 +5,14 @@ import com.homeinspection.common.error.ApiException;
 import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.DeletedResponse;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import com.homeinspection.inspections.InspectionAccessService;
 import com.homeinspection.inspections.InspectionDtos;
 import com.homeinspection.inspections.InspectionEntity;
 import com.homeinspection.defects.DefectCountService;
+import com.homeinspection.defects.DefectPhotoCleanup;
 import com.homeinspection.defects.DefectService;
+import com.homeinspection.photos.PhotoService;
 import com.homeinspection.inspections.InspectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +34,8 @@ public class ChecklistService {
     private final ChecklistProgressService progressService;
     private final DefectCountService defectCountService;
     private final DefectService defectService;
+    private final DefectPhotoCleanup defectPhotoCleanup;
+    private final PhotoService photoService;
     private final PrefixedIdGenerator idGenerator;
 
     public ChecklistService(
@@ -42,6 +46,8 @@ public class ChecklistService {
             ChecklistProgressService progressService,
             DefectCountService defectCountService,
             DefectService defectService,
+            DefectPhotoCleanup defectPhotoCleanup,
+            PhotoService photoService,
             PrefixedIdGenerator idGenerator
     ) {
         this.accessService = accessService;
@@ -51,11 +57,13 @@ public class ChecklistService {
         this.progressService = progressService;
         this.defectCountService = defectCountService;
         this.defectService = defectService;
+        this.defectPhotoCleanup = defectPhotoCleanup;
+        this.photoService = photoService;
         this.idGenerator = idGenerator;
     }
 
     @Transactional(readOnly = true)
-    public StripeListResponse<ChecklistDtos.SectionListResponse> listSections(
+    public CursorListResponse<ChecklistDtos.SectionListResponse> listSections(
             String inspectionId,
             AuthenticatedUser currentUser,
             boolean expandItems
@@ -65,7 +73,7 @@ public class ChecklistService {
         List<ChecklistDtos.SectionListResponse> data = sections.stream()
                 .map(section -> toListSection(section, expandItems))
                 .toList();
-        return StripeListResponse.of("/v1/inspections/" + inspectionId + "/sections", false, data);
+        return CursorListResponse.of("/v1/inspections/" + inspectionId + "/sections", false, data);
     }
 
     @Transactional(readOnly = true)
@@ -178,6 +186,7 @@ public class ChecklistService {
                     null
             );
         }
+        defectPhotoCleanup.deletePhotosForItem(itemId);
         Instant now = Instant.now();
         itemRepository.delete(item);
         inspection.markChecklistActivity(now);
@@ -260,7 +269,10 @@ public class ChecklistService {
         if (includeNestedExpands && expandDefects) {
             defects = new java.util.ArrayList<>(defectService.listDefectResponsesForItem(item.getId(), inspectionId));
         }
-        List<Object> photos = includeNestedExpands && expandPhotos ? List.of() : null;
+        List<Object> photos = null;
+        if (includeNestedExpands && expandPhotos) {
+            photos = new java.util.ArrayList<>(photoService.listPhotoResponsesForItem(item.getId()));
+        }
 
         return new ChecklistDtos.ItemResponse(
                 item.getId(),

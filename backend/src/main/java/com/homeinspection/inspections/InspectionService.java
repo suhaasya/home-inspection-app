@@ -6,7 +6,7 @@ import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import com.homeinspection.checklist.ChecklistProgressService;
 import com.homeinspection.defects.DefectCountService;
 import com.homeinspection.checklist.ChecklistService;
@@ -71,7 +71,7 @@ public class InspectionService {
     }
 
     @Transactional(readOnly = true)
-    public StripeListResponse<InspectionDtos.InspectionResponse> listInspections(
+    public CursorListResponse<InspectionDtos.InspectionResponse> listInspections(
             AuthenticatedUser currentUser,
             String search,
             InspectionStatus status,
@@ -110,7 +110,7 @@ public class InspectionService {
         List<InspectionDtos.InspectionResponse> data = pageItems.stream()
                 .map(entity -> toResponse(entity, expandInspector, false, false, entity.getId()))
                 .toList();
-        return StripeListResponse.of("/v1/inspections", hasMore, data);
+        return CursorListResponse.of("/v1/inspections", hasMore, data);
     }
 
     @Transactional

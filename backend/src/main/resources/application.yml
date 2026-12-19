@@ -44,6 +44,9 @@ app:
     presigned-ttl-minutes: ${STORAGE_PRESIGNED_TTL_MINUTES:15}
     path-style-access: ${STORAGE_PATH_STYLE_ACCESS:true}
     auto-create-bucket: ${STORAGE_AUTO_CREATE_BUCKET:false}
+  typst:
+    binary: ${APP_TYPST_BINARY:typst}
+    timeout-seconds: ${APP_TYPST_TIMEOUT_SECONDS:30}
   idempotency:
     ttl-hours: 24
   auth:

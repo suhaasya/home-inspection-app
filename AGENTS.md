@@ -21,7 +21,7 @@ These rules apply across the entire repository (`backend/`, `mobile/`, `docs/`).
 - **No `ddl-auto=update` or `create`.** All schema changes must be Flyway migrations (`spring.jpa.hibernate.ddl-auto=validate`).
 - **No business logic in Controllers or Repositories.** Keep domain rules and transactions in `@Service` classes.
 - **No `@Transactional` on private methods, no self-invocation (`this.txMethod()`), and no holding DB transactions open across slow external I/O** (S3/MinIO uploads or `typst` subprocess runs).
-- **No swallowing exceptions, no `System.out.println`, no ad-hoc `Map<String, Object>` error responses.** Throw typed domain exceptions handled by `@RestControllerAdvice` into the Stripe `{ error }` envelope.
+- **No swallowing exceptions, no `System.out.println`, no ad-hoc `Map<String, Object>` error responses.** Throw typed domain exceptions handled by `@RestControllerAdvice` into the standard `{ error }` JSON envelope.
 
 ## 3. Ban 99% of Code Comments
 - Write self-documenting code (clear names, small functions, explicit types) instead of comments.

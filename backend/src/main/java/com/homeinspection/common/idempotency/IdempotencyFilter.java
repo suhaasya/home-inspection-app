@@ -1,8 +1,8 @@
 package com.homeinspection.common.idempotency;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.homeinspection.common.error.StripeErrorResponse;
-import com.homeinspection.common.error.StripeErrorType;
+import com.homeinspection.common.error.ApiErrorResponse;
+import com.homeinspection.common.error.ApiErrorType;
 import com.homeinspection.common.web.RequestIdFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -67,7 +67,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.BAD_REQUEST,
-                    StripeErrorType.INVALID_REQUEST_ERROR,
+                    ApiErrorType.INVALID_REQUEST_ERROR,
                     "parameter_invalid",
                     "Idempotency-Key must be at most 255 characters.",
                     IDEMPOTENCY_KEY_HEADER
@@ -93,7 +93,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.CONFLICT,
-                    StripeErrorType.IDEMPOTENCY_ERROR,
+                    ApiErrorType.IDEMPOTENCY_ERROR,
                     "lock_timeout",
                     "A request with this Idempotency-Key is currently in progress. Please retry shortly.",
                     null
@@ -102,7 +102,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
                     request,
                     response,
                     HttpStatus.BAD_REQUEST,
-                    StripeErrorType.IDEMPOTENCY_ERROR,
+                    ApiErrorType.IDEMPOTENCY_ERROR,
                     "idempotency_key_reused",
                     "Keys for idempotent requests can only be used with the same parameters they were first used with.",
                     null
@@ -154,14 +154,14 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             HttpStatus status,
-            StripeErrorType type,
+            ApiErrorType type,
             String code,
             String message,
             String param
     ) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        StripeErrorResponse body = StripeErrorResponse.of(
+        ApiErrorResponse body = ApiErrorResponse.of(
                 type,
                 code,
                 message,

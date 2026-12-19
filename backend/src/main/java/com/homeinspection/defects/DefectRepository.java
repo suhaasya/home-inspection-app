@@ -52,4 +52,13 @@ public interface DefectRepository extends JpaRepository<DefectEntity, String>, J
             WHERE d.item.id = :itemId
             """)
     int findMaxSortOrderByItemId(@Param("itemId") String itemId);
+
+    @Query("""
+            SELECT d FROM DefectEntity d
+            JOIN FETCH d.item i
+            JOIN FETCH i.section s
+            WHERE s.inspection.id = :inspectionId
+            ORDER BY s.sortOrder ASC, i.sortOrder ASC, d.sortOrder ASC, d.id ASC
+            """)
+    List<DefectEntity> findAllByInspectionIdOrdered(@Param("inspectionId") String inspectionId);
 }

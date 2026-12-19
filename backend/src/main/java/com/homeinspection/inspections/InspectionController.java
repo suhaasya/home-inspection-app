@@ -4,7 +4,7 @@ import com.homeinspection.auth.AuthenticatedUser;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.ExpandParser;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -33,7 +33,7 @@ public class InspectionController {
     }
 
     @GetMapping
-    public StripeListResponse<InspectionDtos.InspectionResponse> listInspections(
+    public CursorListResponse<InspectionDtos.InspectionResponse> listInspections(
             @AuthenticationPrincipal AuthenticatedUser principal,
             HttpServletRequest request,
             @RequestParam(required = false) String search,

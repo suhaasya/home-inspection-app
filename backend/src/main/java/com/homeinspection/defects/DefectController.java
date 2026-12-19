@@ -4,7 +4,7 @@ import com.homeinspection.auth.AuthenticatedUser;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.ExpandParser;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -33,7 +33,7 @@ public class DefectController {
     }
 
     @GetMapping("/defects")
-    public StripeListResponse<DefectDtos.DefectResponse> listDefects(
+    public CursorListResponse<DefectDtos.DefectResponse> listDefects(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable String inspectionId,
             HttpServletRequest request,

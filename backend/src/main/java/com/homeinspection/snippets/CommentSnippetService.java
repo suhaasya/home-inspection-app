@@ -5,7 +5,7 @@ import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
-import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.common.web.CursorListResponse;
 import com.homeinspection.defects.DefectSeverity;
 import com.homeinspection.users.UserEntity;
 import com.homeinspection.users.UserRepository;
@@ -44,7 +44,7 @@ public class CommentSnippetService {
     }
 
     @Transactional(readOnly = true)
-    public StripeListResponse<CommentSnippetDtos.CommentSnippetResponse> listSnippets(
+    public CursorListResponse<CommentSnippetDtos.CommentSnippetResponse> listSnippets(
             String sectionKey,
             DefectSeverity severity,
             String search,
@@ -69,7 +69,7 @@ public class CommentSnippetService {
         List<CommentSnippetDtos.CommentSnippetResponse> data = pageItems.stream()
                 .map(entity -> toResponse(entity, expandCreatedBy))
                 .toList();
-        return StripeListResponse.of("/v1/comment_snippets", hasMore, data);
+        return CursorListResponse.of("/v1/comment_snippets", hasMore, data);
     }
 
     @Transactional

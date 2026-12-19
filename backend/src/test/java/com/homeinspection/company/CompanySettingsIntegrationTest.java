@@ -218,7 +218,7 @@ class CompanySettingsIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void invalidLogoUploadsReturnStripeInvalidRequestErrors() throws Exception {
+    void invalidLogoUploadsReturnInvalidRequestErrors() throws Exception {
         byte[] tooLarge = new byte[(int) (5L * 1024 * 1024) + 1];
         tooLarge[0] = (byte) 0xFF;
         tooLarge[1] = (byte) 0xD8;

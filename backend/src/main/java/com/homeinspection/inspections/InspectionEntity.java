@@ -294,4 +294,32 @@ public class InspectionEntity {
         }
         this.updatedAt = now;
     }
+
+    public void replaceCoverPhotoStorageKey(String storageKey, Instant now) {
+        this.coverPhotoStorageKey = storageKey;
+        this.updatedAt = now;
+    }
+
+    public void clearCoverPhotoStorageKey(Instant now) {
+        this.coverPhotoStorageKey = null;
+        this.updatedAt = now;
+    }
+
+    public void touchPhotosUpdated(Instant now) {
+        this.updatedAt = now;
+    }
+
+    public void touchUpdatedAt(Instant now) {
+        this.updatedAt = now;
+    }
+
+    public String applySuccessfulPdfGeneration(String storageKey, Instant generatedAt, boolean markCompleted) {
+        String previousKey = this.pdfStorageKey;
+        this.pdfStorageKey = storageKey;
+        this.pdfGeneratedAt = generatedAt;
+        if (markCompleted) {
+            this.status = InspectionStatus.COMPLETED;
+        }
+        return previousKey;
+    }
 }
