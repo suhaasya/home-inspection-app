@@ -1,6 +1,7 @@
 package com.homeinspection.users;
 
 import com.homeinspection.auth.RefreshTokenRepository;
+import com.homeinspection.inspections.InspectionRepository;
 import com.homeinspection.common.error.ApiException;
 import com.homeinspection.common.id.IdPrefix;
 import com.homeinspection.common.id.PrefixedIdGenerator;
@@ -24,6 +25,7 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final InspectionRepository inspectionRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final PrefixedIdGenerator idGenerator;
@@ -31,12 +33,14 @@ public class UserService {
 
     public UserService(
             UserRepository userRepository,
+            InspectionRepository inspectionRepository,
             RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
             PrefixedIdGenerator idGenerator,
             TemporaryPasswordGenerator temporaryPasswordGenerator
     ) {
         this.userRepository = userRepository;
+        this.inspectionRepository = inspectionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
@@ -104,7 +108,8 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserDtos.UserDetailResponse getUser(String userId) {
         UserEntity user = findUserOrThrow(userId);
-        return UserDtos.UserDetailResponse.from(user, 0L);
+        long inspectionCount = inspectionRepository.countByInspector_IdAndDeletedAtIsNull(userId);
+        return UserDtos.UserDetailResponse.from(user, inspectionCount);
     }
 
     @Transactional
