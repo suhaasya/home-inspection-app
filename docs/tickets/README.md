@@ -17,6 +17,12 @@ Separate **Backend** (`Spring Boot 3 / Java 21 / Maven`) and **Frontend** (`Nitr
 | **8** | [Async PDF & Share Sheet](../features/feature-8-pdf-generation.md) | [BE-08: Async Typst PDF Job Queue](./backend/BE-08-async-pdf-generation.md) | [FE-08: Report Preview, Polling & OS Share](./frontend/FE-08-report-preview-and-pdf-share.md) |
 | **9** | [Tests, Polish & CI/CD](../features/feature-9-testing-polish-and-release.md) | [BE-09: Integration Tests & Railway/R2 CI/CD](./backend/BE-09-integration-tests-and-backend-cicd.md) | [FE-09: UX Polish & Fastlane CI/CD](./frontend/FE-09-ux-polish-and-fastlane-cicd.md) |
 
+### Cross-cutting backend
+
+| Ticket | Description |
+| :--- | :--- |
+| [BE-10: OpenAPI 3 & Swagger UI](./backend/BE-10-openapi-swagger-ui.md) | Auto-generated API docs + interactive Swagger UI (`APP_OPENAPI_ENABLED`) |
+
 ## Dependency Order
 - **Parallelizable Track Starts:** `BE-00` and `FE-00` can start together; from Feature 1 onward, each `FE-0N` depends on `FE-0(N-1)` and its matching `BE-0N` API contract.
 - **Suggested Vertical Slicing:** Deliver `BE-0N` → `FE-0N` per milestone so every feature is testable end-to-end before moving to the next.

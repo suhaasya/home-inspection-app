@@ -1,5 +1,16 @@
 # Release & Deployment
 
+## Local development (`docker compose`)
+
+| Service | URL | Notes |
+|---------|-----|--------|
+| PostgreSQL | `localhost:5433` | DB `home_inspection`, user/password `postgres` / `postgres` |
+| **Adminer** | http://localhost:8081 | Web SQL UI; server name **`postgres`** (Docker service hostname) |
+| MinIO console | http://localhost:9001 | `minioadmin` / `minioadmin` |
+| API + Swagger | http://localhost:8080 | Swagger UI when `APP_OPENAPI_ENABLED=true` (default locally) |
+
+Adminer is for **local compose only** — do not expose it on production networks.
+
 ## Backend (Railway + PostgreSQL + Cloudflare R2)
 
 ### Railway service
@@ -30,6 +41,7 @@ Configure the Spring `app.storage.*` settings on Railway:
 | Variable | Notes |
 |----------|--------|
 | `APP_JWT_SECRET` | At least 32 bytes; rotate on compromise |
+| `APP_OPENAPI_ENABLED` | Set to `false` in production (Swagger UI + `/v3/api-docs`; default `true` locally) |
 | `APP_SEED_ADMIN_EMAIL` / `APP_SEED_ADMIN_PASSWORD` | Bootstrap admin (first deploy only; change password after login) |
 
 ### Typst

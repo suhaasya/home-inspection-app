@@ -1,6 +1,7 @@
 package com.homeinspection.auth;
 
 import com.homeinspection.users.UserResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,11 +21,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @SecurityRequirements
     public AuthDtos.AuthSessionResponse login(@Valid @RequestBody AuthDtos.LoginRequest request) {
         return authService.login(request);
     }
 
     @PostMapping("/refresh")
+    @SecurityRequirements
     public AuthDtos.AuthSessionResponse refresh(@Valid @RequestBody AuthDtos.RefreshRequest request) {
         return authService.refresh(request);
     }

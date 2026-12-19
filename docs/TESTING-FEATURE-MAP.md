@@ -76,3 +76,11 @@ Run from `backend/` (Docker required for Postgres + MinIO Testcontainers; [CI](.
 | Photos & PDF | Upload caps, presigned URLs, async `pdf_jobs`, staleness after edits | F7, F8 |
 
 Spot checks without the app: use the seeded admin (`APP_SEED_ADMIN_*`), onboard an inspector via `POST /v1/users`, then walk the same flows as the table (create inspection → sections → defects → photos → `POST …/pdf_jobs` → `GET …/pdf`). See [docs/RELEASE.md](./RELEASE.md) for deploy env vars.
+
+**Local dev web UIs** (`docker compose up -d`, API via `./mvnw spring-boot:run` in `backend/`):
+
+| Tool | URL | Login |
+| :--- | :--- | :--- |
+| Swagger (OpenAPI) | http://localhost:8080/swagger-ui/index.html | Use `POST /v1/auth/login` in UI, then **Authorize** with Bearer JWT |
+| MinIO (files) | http://localhost:9001 | `minioadmin` / `minioadmin`, bucket `home-inspection-media` |
+| Adminer (Postgres) | http://localhost:8081 | System **PostgreSQL**, server **`postgres`**, user `postgres` / `postgres`, database `home_inspection` |

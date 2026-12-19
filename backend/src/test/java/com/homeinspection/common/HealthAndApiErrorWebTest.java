@@ -8,6 +8,7 @@ import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.idempotency.IdempotencyFilter;
 import com.homeinspection.common.idempotency.IdempotencyService;
 import com.homeinspection.common.json.JacksonConfig;
+import com.homeinspection.common.openapi.OpenApiProperties;
 import com.homeinspection.common.security.SecurityConfig;
 import com.homeinspection.common.web.RequestIdFilter;
 import com.homeinspection.users.UserRepository;
@@ -15,8 +16,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -48,6 +51,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         GlobalExceptionHandler.class,
         HealthAndApiErrorWebTest.TestEchoController.class
 })
+@EnableConfigurationProperties(OpenApiProperties.class)
+@TestPropertySource(properties = "app.openapi.enabled=false")
 class HealthAndApiErrorWebTest {
 
     @Autowired

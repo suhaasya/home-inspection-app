@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.homeinspection.auth.JwtAuthenticationFilter;
 import com.homeinspection.common.error.ApiErrorResponse;
 import com.homeinspection.common.error.ApiErrorType;
+import com.homeinspection.common.openapi.OpenApiProperties;
 import com.homeinspection.common.idempotency.IdempotencyFilter;
 import com.homeinspection.common.web.RequestIdFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -28,15 +29,18 @@ public class SecurityConfig {
     private final ObjectMapper objectMapper;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final IdempotencyFilter idempotencyFilter;
+    private final OpenApiProperties openApiProperties;
 
     public SecurityConfig(
             ObjectMapper objectMapper,
             JwtAuthenticationFilter jwtAuthenticationFilter,
-            IdempotencyFilter idempotencyFilter
+            IdempotencyFilter idempotencyFilter,
+            OpenApiProperties openApiProperties
     ) {
         this.objectMapper = objectMapper;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.idempotencyFilter = idempotencyFilter;
+        this.openApiProperties = openApiProperties;
     }
 
     @Bean
@@ -65,15 +69,23 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/v1/health",
-                                "/actuator/health",
-                                "/v1/auth/login",
-                                "/v1/auth/refresh"
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(
+                            "/v1/health",
+                            "/actuator/health",
+                            "/v1/auth/login",
+                            "/v1/auth/refresh"
+                    ).permitAll();
+                    if (openApiProperties.enabled()) {
+                        auth.requestMatchers(
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**"
+                        ).permitAll();
+                    }
+                    auth.anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(idempotencyFilter, AuthorizationFilter.class)
                 .exceptionHandling(ex -> ex
