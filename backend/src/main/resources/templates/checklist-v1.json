@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "section_key": "roof_attic",
+      "title": "Roof & Attic",
+      "sort_order": 1,
+      "descriptor_schema": [
+        {
+          "key": "roofing_material",
+          "label": "Roofing Material",
+          "multi_select": true,
+          "options": ["Asphalt Shingle", "Metal", "Tile", "Flat/Membrane", "Wood Shake", "Other"]
+        },
+        {
+          "key": "attic_access",
+          "label": "Attic Access",
+          "multi_select": false,
+          "options": ["Scuttle", "Pull-Down Stairs", "Walk-Up", "No Access"]
+        }
+      ],
+      "items": [
+        { "title": "Roof Coverings", "sort_order": 1 },
+        { "title": "Flashing & Penetrations", "sort_order": 2 },
+        { "title": "Gutters & Downspouts", "sort_order": 3 },
+        { "title": "Attic Insulation & Ventilation", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "exterior_grounds",
+      "title": "Exterior & Grounds",
+      "sort_order": 2,
+      "descriptor_schema": [
+        {
+          "key": "siding_material",
+          "label": "Siding Material",
+          "multi_select": true,
+          "options": ["Vinyl", "Wood", "Fiber Cement", "Brick", "Stucco", "Other"]
+        }
+      ],
+      "items": [
+        { "title": "Siding & Trim", "sort_order": 1 },
+        { "title": "Windows & Doors (Exterior)", "sort_order": 2 },
+        { "title": "Driveways & Walkways", "sort_order": 3 },
+        { "title": "Grading & Drainage", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "structure_foundation",
+      "title": "Structure & Foundation",
+      "sort_order": 3,
+      "descriptor_schema": [
+        {
+          "key": "foundation_type",
+          "label": "Foundation Type",
+          "multi_select": false,
+          "options": ["Slab", "Crawlspace", "Basement", "Pier & Beam", "Other"]
+        }
+      ],
+      "items": [
+        { "title": "Foundation Walls", "sort_order": 1 },
+        { "title": "Floor Structure", "sort_order": 2 },
+        { "title": "Columns & Beams", "sort_order": 3 },
+        { "title": "Moisture / Settlement Indicators", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "electrical",
+      "title": "Electrical",
+      "sort_order": 4,
+      "descriptor_schema": [
+        {
+          "key": "panel_type",
+          "label": "Panel Type",
+          "multi_select": false,
+          "options": ["Circuit Breaker", "Fuse", "Subpanel Present"]
+        }
+      ],
+      "items": [
+        { "title": "Service Entrance & Panel", "sort_order": 1 },
+        { "title": "Branch Circuits & Wiring", "sort_order": 2 },
+        { "title": "Outlets, Switches & Fixtures", "sort_order": 3 },
+        { "title": "GFCI / AFCI Protection", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "hvac",
+      "title": "Heating & Cooling (HVAC)",
+      "sort_order": 5,
+      "descriptor_schema": [
+        {
+          "key": "heating_type",
+          "label": "Heating Type",
+          "multi_select": true,
+          "options": ["Forced Air", "Heat Pump", "Boiler", "Radiant", "Wall Unit", "None"]
+        },
+        {
+          "key": "cooling_type",
+          "label": "Cooling Type",
+          "multi_select": true,
+          "options": ["Central AC", "Heat Pump", "Evaporative", "Window Units", "None"]
+        }
+      ],
+      "items": [
+        { "title": "Heating Equipment", "sort_order": 1 },
+        { "title": "Cooling Equipment", "sort_order": 2 },
+        { "title": "Distribution & Ductwork", "sort_order": 3 },
+        { "title": "Thermostats & Controls", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "plumbing",
+      "title": "Plumbing",
+      "sort_order": 6,
+      "descriptor_schema": [
+        {
+          "key": "supply_pipe",
+          "label": "Supply Pipe Material",
+          "multi_select": true,
+          "options": ["Copper", "PEX", "Galvanized", "CPVC", "Polybutylene", "Unknown"]
+        }
+      ],
+      "items": [
+        { "title": "Main Supply & Shutoffs", "sort_order": 1 },
+        { "title": "Water Heater", "sort_order": 2 },
+        { "title": "Fixtures & Faucets", "sort_order": 3 },
+        { "title": "Drain, Waste & Vent", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "interior",
+      "title": "Interior",
+      "sort_order": 7,
+      "descriptor_schema": [],
+      "items": [
+        { "title": "Walls, Ceilings & Floors", "sort_order": 1 },
+        { "title": "Interior Doors", "sort_order": 2 },
+        { "title": "Stairs & Railings", "sort_order": 3 },
+        { "title": "Fireplaces & Chimneys", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "insulation_ventilation",
+      "title": "Insulation & Ventilation",
+      "sort_order": 8,
+      "descriptor_schema": [],
+      "items": [
+        { "title": "Attic / Ceiling Insulation", "sort_order": 1 },
+        { "title": "Wall Insulation (Visible)", "sort_order": 2 },
+        { "title": "Crawlspace / Basement Insulation", "sort_order": 3 },
+        { "title": "Bathroom & Kitchen Vent Fans", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "kitchen_appliances",
+      "title": "Kitchen & Appliances",
+      "sort_order": 9,
+      "descriptor_schema": [],
+      "items": [
+        { "title": "Cabinets & Countertops", "sort_order": 1 },
+        { "title": "Range / Cooktop", "sort_order": 2 },
+        { "title": "Refrigerator", "sort_order": 3 },
+        { "title": "Dishwasher & Disposal", "sort_order": 4 }
+      ]
+    },
+    {
+      "section_key": "garage_outbuildings",
+      "title": "Garage / Outbuildings",
+      "sort_order": 10,
+      "descriptor_schema": [
+        {
+          "key": "garage_type",
+          "label": "Garage Type",
+          "multi_select": false,
+          "options": ["Attached", "Detached", "Carport", "None"]
+        }
+      ],
+      "items": [
+        { "title": "Garage Doors & Operators", "sort_order": 1 },
+        { "title": "Garage Floor & Fire Separation", "sort_order": 2 },
+        { "title": "Outbuildings / Sheds", "sort_order": 3 },
+        { "title": "Exterior Electrical (Garage)", "sort_order": 4 }
+      ]
+    }
+  ]
+}

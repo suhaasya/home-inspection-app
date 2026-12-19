@@ -3,7 +3,7 @@
 - **Track:** Backend (Java 21 + Spring Boot 3)
 - **Feature Spec:** [feature-5-checklist.md](../../features/feature-5-checklist.md) | [API-DESIGN.md](../../API-DESIGN.md)
 - **Dependencies:** `BE-04`
-- **Status:** `TODO`
+- **Status:** `DONE`
 
 ## Goal
 Bundle the standard 10-section residential inspection template, snapshot it atomically (`sec_...`, `itm_...`) whenever a new inspection is created, and expose Stripe-parity endpoints for descriptors/notes, item statuses, custom items, and progress tracking.

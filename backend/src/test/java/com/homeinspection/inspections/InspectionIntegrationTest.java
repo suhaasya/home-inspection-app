@@ -108,7 +108,7 @@ class InspectionIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.object").value("list"))
                 .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].progress.total_items").value(0));
+                .andExpect(jsonPath("$.data[0].progress.total_items").value(40));
 
         mockMvc.perform(patch("/v1/inspections/" + inspectionId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + inspectorToken)

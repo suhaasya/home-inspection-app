@@ -7,6 +7,9 @@ import com.homeinspection.common.id.PrefixedIdGenerator;
 import com.homeinspection.common.web.CursorPageRequest;
 import com.homeinspection.common.web.DeletedResponse;
 import com.homeinspection.common.web.StripeListResponse;
+import com.homeinspection.checklist.ChecklistProgressService;
+import com.homeinspection.checklist.ChecklistService;
+import com.homeinspection.checklist.ChecklistSnapshotService;
 import com.homeinspection.media.MediaStorageService;
 import com.homeinspection.users.UserEntity;
 import com.homeinspection.users.UserRepository;
@@ -39,19 +42,28 @@ public class InspectionService {
     private final UserRepository userRepository;
     private final PrefixedIdGenerator idGenerator;
     private final MediaStorageService mediaStorageService;
+    private final ChecklistSnapshotService checklistSnapshotService;
+    private final ChecklistProgressService checklistProgressService;
+    private final ChecklistService checklistService;
 
     public InspectionService(
             InspectionRepository inspectionRepository,
             InspectionAccessService accessService,
             UserRepository userRepository,
             PrefixedIdGenerator idGenerator,
-            MediaStorageService mediaStorageService
+            MediaStorageService mediaStorageService,
+            ChecklistSnapshotService checklistSnapshotService,
+            ChecklistProgressService checklistProgressService,
+            ChecklistService checklistService
     ) {
         this.inspectionRepository = inspectionRepository;
         this.accessService = accessService;
         this.userRepository = userRepository;
         this.idGenerator = idGenerator;
         this.mediaStorageService = mediaStorageService;
+        this.checklistSnapshotService = checklistSnapshotService;
+        this.checklistProgressService = checklistProgressService;
+        this.checklistService = checklistService;
     }
 
     @Transactional(readOnly = true)
@@ -92,7 +104,7 @@ public class InspectionService {
         }
 
         List<InspectionDtos.InspectionResponse> data = pageItems.stream()
-                .map(entity -> toResponse(entity, expandInspector, false, false))
+                .map(entity -> toResponse(entity, expandInspector, false, false, entity.getId()))
                 .toList();
         return StripeListResponse.of("/v1/inspections", hasMore, data);
     }
@@ -133,8 +145,9 @@ public class InspectionService {
                 now
         );
         inspectionRepository.saveAndFlush(entity);
+        checklistSnapshotService.snapshotForInspection(entity, now);
         InspectionEntity reloaded = inspectionRepository.findActiveByIdWithInspector(entity.getId()).orElseThrow();
-        return toResponse(reloaded, expandInspector, false, true);
+        return toResponse(reloaded, expandInspector, false, true, entity.getId());
     }
 
     @Transactional(readOnly = true)
@@ -145,7 +158,7 @@ public class InspectionService {
             boolean expandSections
     ) {
         InspectionEntity inspection = accessService.requireAccess(inspectionId, currentUser);
-        return toResponse(inspection, expandInspector, expandSections, true);
+        return toResponse(inspection, expandInspector, expandSections, true, inspectionId);
     }
 
     @Transactional
@@ -189,7 +202,7 @@ public class InspectionService {
         );
         inspectionRepository.saveAndFlush(inspection);
         InspectionEntity reloaded = inspectionRepository.findActiveByIdWithInspector(inspectionId).orElseThrow();
-        return toResponse(reloaded, expandInspector, expandSections, true);
+        return toResponse(reloaded, expandInspector, expandSections, true, inspectionId);
     }
 
     @Transactional
@@ -212,10 +225,12 @@ public class InspectionService {
             InspectionEntity entity,
             boolean expandInspector,
             boolean expandSections,
-            boolean detailView
+            boolean detailView,
+            String inspectionId
     ) {
         Object inspectorValue = resolveInspector(entity.getInspector(), expandInspector);
-        Object sectionsValue = expandSections ? List.of() : null;
+        Object sectionsValue = expandSections ? checklistService.listSectionSummaries(inspectionId) : null;
+        InspectionDtos.ProgressSummary progress = checklistProgressService.progressForInspection(inspectionId);
 
         return new InspectionDtos.InspectionResponse(
                 entity.getId(),
@@ -238,7 +253,7 @@ public class InspectionService {
                 mediaStorageService.generatePresignedGetUrl(entity.getCoverPhotoStorageKey()),
                 detailView ? mediaStorageService.generatePresignedGetUrl(entity.getPdfStorageKey()) : null,
                 detailView ? entity.getPdfGeneratedAt() : null,
-                InspectionDtos.ProgressSummary.empty(),
+                progress,
                 InspectionDtos.DefectCounts.empty(),
                 sectionsValue,
                 entity.getCreatedAt(),
