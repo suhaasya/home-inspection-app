@@ -9,15 +9,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -30,26 +25,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class PdfIntegrationTest extends AbstractIntegrationTest {
-
-    static final GenericContainer<?> MINIO = new GenericContainer<>(
-            DockerImageName.parse("cgr.dev/chainguard/minio:latest"))
-            .withCommand("server", "/data", "--console-address", ":9001")
-            .withEnv("MINIO_ROOT_USER", "minioadmin")
-            .withEnv("MINIO_ROOT_PASSWORD", "minioadmin")
-            .withExposedPorts(9000);
-
-    static {
-        MINIO.start();
-    }
-
-    @DynamicPropertySource
-    static void configureStorage(DynamicPropertyRegistry registry) {
-        String endpoint = "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000);
-        registry.add("app.storage.internal-endpoint", () -> endpoint);
-        registry.add("app.storage.public-endpoint", () -> endpoint);
-        registry.add("app.storage.auto-create-bucket", () -> "true");
-        registry.add("app.storage.bucket", () -> "home-inspection-media-test");
-    }
 
     @Autowired
     private MockMvc mockMvc;
