@@ -3,7 +3,7 @@
 - **Track:** Backend (Java 21 + Spring Boot 3)
 - **Feature Spec:** [feature-4-inspection-jobs.md](../../features/feature-4-inspection-jobs.md) | [API-DESIGN.md](../../API-DESIGN.md)
 - **Dependencies:** `BE-01`, `BE-02`
-- **Status:** `TODO`
+- **Status:** `DONE`
 
 ## Goal
 Implement the Inspection Job domain model (`ins_...`), role-scoped cursor-paginated dashboard API with `?expand[]=data.inspector`, status lifecycle, and soft-delete ownership rules with strict Stripe API parity.
