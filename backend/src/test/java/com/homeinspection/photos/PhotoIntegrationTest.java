@@ -9,12 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
 
@@ -44,26 +40,6 @@ class PhotoIntegrationTest extends AbstractIntegrationTest {
             0x00, 0x49, 0x45, 0x4E, 0x44, (byte) 0xAE, 0x42, 0x60,
             (byte) 0x82
     };
-
-    static final GenericContainer<?> MINIO = new GenericContainer<>(
-            DockerImageName.parse("cgr.dev/chainguard/minio:latest"))
-            .withCommand("server", "/data", "--console-address", ":9001")
-            .withEnv("MINIO_ROOT_USER", "minioadmin")
-            .withEnv("MINIO_ROOT_PASSWORD", "minioadmin")
-            .withExposedPorts(9000);
-
-    static {
-        MINIO.start();
-    }
-
-    @DynamicPropertySource
-    static void configureStorage(DynamicPropertyRegistry registry) {
-        String endpoint = "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000);
-        registry.add("app.storage.internal-endpoint", () -> endpoint);
-        registry.add("app.storage.public-endpoint", () -> endpoint);
-        registry.add("app.storage.auto-create-bucket", () -> "true");
-        registry.add("app.storage.bucket", () -> "home-inspection-media-test");
-    }
 
     @Autowired
     private MockMvc mockMvc;
